@@ -1,10 +1,8 @@
-# CSS Docs
-
 Blue uses PostCSS. A a tool for transforming styles with JS plugins. These plugins can lint your CSS, support variables and mixins, transpile future CSS syntax, inline images, and more.
 
 > PostCSS can do the same work as preprocessors like Sass, Less, and Stylus. But PostCSS is modular, 3-30 times faster, and much more powerful.
 
-## CSS modules
+# CSS modules
 Each component gets its own CSS file, which is scoped to that component. The magic happens at build time, when local class names – which can be super simple without risking collisions – are mapped to automatically-generated ones and exported as a JS object literal to use within Vue:
 
 
@@ -30,7 +28,7 @@ And HTML:
 <h2 class="sEJDwdj2z">Title</h2>
 ```
 
-## Composition
+# Composition
 
 It's possible to compose selectors.
 
@@ -50,7 +48,7 @@ There can be multiple `composes` rules, but `composes` rules must be before othe
 
 It's possible to compose multiple classes with `composes: classNameA classNameB;`.
 
-## Dependencies
+# Dependencies
 
 It's possible to compose class names from other **CSS Modules**.
 
@@ -90,7 +88,7 @@ These compose classes can be used as follow:
 }
 ```
 
-## Exceptions
+# Exceptions
 When you want to have global instead of scoped styles you can wrap them in a `:global` selector. 
 
 ```css
@@ -185,6 +183,27 @@ The grid comes with 12 fluid columns:
   }
 ```
 
+### Breakpoints
+All grid and column styles can be composed for specific breakpoints as well:
+
+```css
+.flex-grid {
+  composes: flex-grid from $grid;
+}
+
+.col {
+  composes: col;
+  composes: col-1-1 from $grid;
+  composes: col-s-1-2 from $grid;
+  composes: col-m-1-4 from $grid;
+  composes: col-l-1-6 from $grid;
+}
+```
+
+The above code will result in the following:
+
+![Responsive cols](https://d3vv6lp55qjaqc.cloudfront.net/items/001a462W183X1W1J061f/Screen%20Recording%202017-03-09%20at%2009.50%20PM.gif?X-CloudApp-Visitor-Id=1390331&v=a016739c)
+
 ### Vertical alignment
 
 ![Vertical alignment](https://d3vv6lp55qjaqc.cloudfront.net/items/0t0B2a1U2E3t0N3z003q/Image%202017-03-09%20at%209.35.55%20PM.png?X-CloudApp-Visitor-Id=1390331&v=01a382b2)
@@ -265,7 +284,7 @@ Example:
 #### Space between
 lines evenly distributed; the first line is at the start of the container while the last one is at the end.
 
-Example:
+##### Example:
 
 ```css
 .flex-grid {
@@ -273,39 +292,114 @@ Example:
 }
 ```
 
-### Breakpoints
-All grid and column styles can be composed for specific breakpoints as well:
+### Gutters
+
+Using a transparent border combined with background-clip: padding-box enables you to use percentages on cols without the need to calc gutters.
+
+> **Important:** When using gutters be sure to compose the corresponding gutter-fix on the flex-grid wrapper:
 
 ```css
-.flex-grid {
-  composes: flex-grid from $grid;
-}
-
-.col {
-  composes: col;
-  composes: col-1-1 from $grid;
-  composes: col-s-1-2 from $grid;
-  composes: col-m-1-4 from $grid;
-  composes: col-l-1-6 from $grid;
+.flex-grid { 
+  compose: gutfix-small from $grid;
 }
 ```
 
-The above code will result in the following:
+**Note:** If you need a solid border around your column use an extra div inside the column.
 
-![Responsive cols](https://d3vv6lp55qjaqc.cloudfront.net/items/001a462W183X1W1J061f/Screen%20Recording%202017-03-09%20at%2009.50%20PM.gif?X-CloudApp-Visitor-Id=1390331&v=a016739c)
+![Gutters](https://d3vv6lp55qjaqc.cloudfront.net/items/1S352Z262Q272A473o1p/Image%202017-03-09%20at%2010.13.51%20PM.png?X-CloudApp-Visitor-Id=1390331&v=475cfce3)
 
-### Gutters
+#### Static gutters:
+
+| Compose | Size |
+|--------|--------|
+| `.gut-xsmall` | 8px |
+| `.gut-small` | 16px |
+| `.gut-medium` | 24px |
+| `.gut-large` | 32px |
+
+#### Fluid gutters:
+
+| Compose | Size |
+|--------|--------|
+| `.gut-fluid` | 0.5vw |
+| `.gut-fluid` | 1vw |
+| `.gut-fluid` | 2vw |
+| `.gut-fluid` | 3vw |
+
+These styles should only be composed on the column.
+
+#### Example:
+
+```css
+.flex-grid { 
+  compose: flex-grid gutfix-small from $grid;
+}
+
+.col {
+  composes: col-1-4 gut-small from $grid;
+}
+```
 
 ### Push
+Push columns to the right based on col width.
+
+![Push](https://d3vv6lp55qjaqc.cloudfront.net/items/262a3H1E0P263i0a1c06/Image%202017-03-09%20at%2010.21.13%20PM.png?X-CloudApp-Visitor-Id=1390331&v=429fdc22)
+
+#### Example:
+
+```css
+.col {
+  composes: col-1-4 push-1-3 from $grid;
+}
+```
 
 ## Visibility
+Compose these styles to show/hide content based on viewport width.
+
+There are 2 types of visible classes:
+
+1. .`size`-iso-`type`:
+This will only show on the specified (isolated) `size`
+2. .`size`-`type`:
+This will show on the specified `size` and above
+
+| Visible?  | default | `$s` | `$m` | `$l` | `$xl` |
+|----|----|----|----|----|----|
+| `xsmall-block` | **Yes**  | **Yes**  | **Yes**  | **Yes**  | **Yes**  |
+| `small-block` | No  | **Yes**  | **Yes**  | **Yes**  | **Yes**  |
+| `medium-block` | No  | No  | **Yes**  | **Yes**  | **Yes**  |
+| `large-block` | No  | No  | No  | **Yes**  | **Yes**  |
+| `xlarge-block` | No  | No  | No  | No  | **Yes**  |
+| `xsmall-iso-block` | **Yes**  | No  | No  | No  | No  |
+| `small-iso-block` | No  | **Yes**  | No  | No  | No  |
+| `medium-iso-block` | No  | No  | **Yes**  | No  | No  |
+| `large-iso-block` | No  | No  | No  | **Yes**  | No  |
+| `xlarge-iso-block` | No  | No  | No  | No  | **Yes**  |
+
+**Tip:** If you need `inline-block` elements instead of `block` elements you can change `block` to `inline-block`.
+
+### Example:
+
+```css
+.show-from-medium {
+  composes: medium-block from $visibility;
+}
+
+.only-on-xsmall {
+  composes: xsmall-iso-inline-block from $visibility;
+}
+```
 
 # UI
 
 ## Buttons
+Contains all buttons needed in the project.
 
 ## Icons
+Contains icons buttons needed in the project.
 
 ## Lists
+Contains all lists needed in the project.
 
 # Common
+Useful css snippets for easier development. Put all your helpers and resets here.
